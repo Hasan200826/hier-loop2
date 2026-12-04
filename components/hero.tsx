@@ -45,7 +45,7 @@ export function Hero() {
               aria-hidden
               className="h-px w-6 bg-gradient-to-r from-transparent to-white/25 sm:w-10"
             />
-            <span className="inline-flex items-center gap-2">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.02] px-3 py-1.5">
               <span className="grid size-5 place-items-center rounded-full bg-[#ff7a1a]/15 text-[#ff8a2a]">
                 <Sparkles className="size-3" strokeWidth={2} />
               </span>
@@ -149,9 +149,13 @@ export function Hero() {
             <Image
               src={globeImage}
               alt=""
-              className="absolute top-[-55vw] left-1/2 w-screen max-w-none -translate-x-1/2 select-none"
+              className="absolute top-[-55vw] left-1/2 w-screen max-w-none -translate-x-1/2 brightness-[0.72] select-none"
             />
           </div>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute top-0 left-1/2 h-[80vw] w-screen -translate-x-1/2 bg-[linear-gradient(to_bottom,transparent_0%,rgba(5,5,9,0.18)_10%,rgba(5,5,9,0.42)_45%,rgba(5,5,9,0.65)_100%)]"
+          />
 
           <div className="relative z-10 flex flex-1 flex-col items-center px-2 pt-24 text-center sm:pt-36">
             <p className="max-w-2xl text-lg leading-snug font-medium text-balance text-white/80 sm:text-2xl">
@@ -159,7 +163,7 @@ export function Hero() {
               <br className="hidden sm:block" /> find their dream positions.
             </p>
 
-            <div className="mt-12 grid w-full max-w-4xl grid-cols-2 gap-3 pb-10 sm:mt-auto sm:grid-cols-4 sm:gap-4">
+            <div className="mt-12 grid w-full max-w-6xl grid-cols-2 gap-3 pb-10 sm:mt-auto sm:grid-cols-4 sm:gap-4">
               {stats.map((stat) => {
                 const Icon = stat.icon
 

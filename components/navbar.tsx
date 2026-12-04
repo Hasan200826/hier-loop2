@@ -5,6 +5,9 @@ import Link from "next/link"
 import { Menu, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import Image from "next/image"
+import LOGO from "@/images/logo.png"
+
 
 const navLinks = [
   { href: "/jobs", label: "Browse Jobs" },
@@ -52,10 +55,9 @@ export function Navbar() {
           <Link
             href="/"
             aria-label="hireloop home"
-            className="shrink-0 rounded-md text-xl font-semibold tracking-[-0.04em] focus-visible:ring-2 focus-visible:ring-[#8b5cf6]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111017] focus-visible:outline-none"
+            className="shrink-0 py-4 rounded-md text-xl font-semibold tracking-[-0.04em] focus-visible:ring-2 focus-visible:ring-[#8b5cf6]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111017] focus-visible:outline-none"
           >
-            <span className="text-[#2f9bff]">hire</span>
-            <span className="text-[#ff7a1a]">loop</span>
+            <Image src={LOGO} alt="HireLoop"/>
           </Link>
 
           <div className="flex items-center gap-3 md:gap-7">
