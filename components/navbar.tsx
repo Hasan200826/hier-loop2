@@ -2,8 +2,10 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { LogOut, Menu, X } from "lucide-react"
-import { authClient } from "@/lib/auth-client" 
+import { cn } from "cn"
+import { authClient } from "@/lib/auth-client"
 import { useAuth } from "@/components/auth-provider"
 import {
   AlertDialog,
@@ -23,17 +25,17 @@ export function Navbar() {
   const [open, setOpen] = React.useState(false)
   const [confirmSignOut, setConfirmSignOut] = React.useState(false)
   const { user, isPending, signOut } = useAuth()
+  const pathname = usePathname()
 
   function close() {
     setOpen(false)
   }
 
-  
-    const { 
-        data: session,
-        error, //error object
-        refetch //refetch the session
-    } = authClient.useSession() 
+  const {
+    data: session,
+    error, //error object
+    refetch, //refetch the session
+  } = authClient.useSession()
   const navLinks = [
     { href: "/jobs", label: "Browse Jobs" },
     { href: "/company", label: "Company" },
@@ -99,17 +101,27 @@ export function Navbar() {
             <div className="flex items-center gap-3 md:gap-7">
               <nav
                 aria-label="Main navigation"
-                className="hidden items-center gap-6 text-sm text-[#8f8b9b] md:flex lg:gap-8"
+                className="hidden items-center gap-6 text-sm md:flex lg:gap-8"
               >
-                {navLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="rounded-md transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-[#8b5cf6]/50 focus-visible:outline-none"
-                  >
-                    {link.label}
-                  </Link>
-                ))}
+                {navLinks.map((link) => {
+                  const isActive =
+                    pathname === link.href ||
+                    pathname.startsWith(`${link.href}/`)
+
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      aria-current={isActive ? "page" : undefined}
+                      className={cn(
+                        "rounded-md transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-[#8b5cf6]/50 focus-visible:outline-none",
+                        isActive ? "text-white" : "text-white/60"
+                      )}
+                    >
+                      {link.label}
+                    </Link>
+                  )
+                })}
               </nav>
 
               <div className="flex items-center gap-2">
@@ -192,16 +204,26 @@ export function Navbar() {
               className="absolute inset-x-0 top-full z-50 mt-2 rounded-xl border border-white/10 bg-[#111017] p-2 shadow-[0_20px_60px_rgba(0,0,0,0.45)] motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in-0 motion-safe:slide-in-from-top-2 md:hidden"
             >
               <nav aria-label="Mobile navigation" className="flex flex-col">
-                {navLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={close}
-                    className="rounded-lg px-3 py-3 text-sm text-[#8f8b9b] transition-colors hover:bg-white/5 hover:text-white focus-visible:ring-2 focus-visible:ring-[#8b5cf6]/50 focus-visible:outline-none"
-                  >
-                    {link.label}
-                  </Link>
-                ))}
+                {navLinks.map((link) => {
+                  const isActive =
+                    pathname === link.href ||
+                    pathname.startsWith(`${link.href}/`)
+
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={close}
+                      aria-current={isActive ? "page" : undefined}
+                      className={cn(
+                        "rounded-lg px-3 py-3 text-sm transition-colors hover:bg-white/5 hover:text-white focus-visible:ring-2 focus-visible:ring-[#8b5cf6]/50 focus-visible:outline-none",
+                        isActive ? "text-white" : "text-white/60"
+                      )}
+                    >
+                      {link.label}
+                    </Link>
+                  )
+                })}
               </nav>
 
               <div className="mt-2 flex flex-col gap-2 border-t border-white/10 pt-2">

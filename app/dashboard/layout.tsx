@@ -81,6 +81,12 @@ const ROLE_CONFIG: Record<UserRole, RoleConfig> = {
         exact: true,
       },
       {
+        label: "add job",
+        href: "/dashboard/recruiter/add-job",
+        icon: Plus,
+        exact: true,
+      },
+      {
         label: "Manage Jobs",
         href: "/dashboard/recruiter/jobs",
         icon: Briefcase,

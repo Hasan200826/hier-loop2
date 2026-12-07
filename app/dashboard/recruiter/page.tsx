@@ -2,7 +2,7 @@ import React from 'react';
 
 const RecruiterPage = () => {
   return (
-    <div>
+    <div className=' text-white'>
       Recruiter page is loading...
     </div>
   );
