@@ -27,6 +27,7 @@ import {
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/toast"
+import { createJob } from "@/lib/actions/jobs"
 
 const JOB_TYPES = ["Full-time", "Part-time", "Contract", "Internship"] as const
 
@@ -116,8 +117,17 @@ function AddJobPage() {
     React.useState<(typeof JOB_TYPES)[number]>("Full-time")
   const [remote, setRemote] = React.useState(true)
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const formData = new FormData(event.currentTarget)
+    const jobData = {
+      ...Object.fromEntries(formData.entries()),
+      "job-type": jobType,
+      remote,
+    }
+
+    console.log("Job form info:", jobData)
+    const result = await createJob(jobData)
     toast.add({
       type: "success",
       title: "Job published",
@@ -151,13 +161,13 @@ function AddJobPage() {
           </p>
         </div>
 
-        <Button
+        {/* <Button
           type="submit"
           className="h-9 shrink-0 gap-1.5 rounded-lg bg-[#5b4ce0] px-3.5 text-sm font-medium text-white hover:bg-[#6c5ce7] focus-visible:border-[#8b5cf6]/60 focus-visible:ring-[#8b5cf6]/30"
         >
           Publish Job
           <ArrowRight aria-hidden className="size-3.5" strokeWidth={2.2} />
-        </Button>
+        </Button> */}
       </div>
 
       <div className="mt-6 space-y-5">
@@ -165,6 +175,7 @@ function AddJobPage() {
           <Field label="Job Title" htmlFor="job-title" required>
             <Input
               id="job-title"
+              name="job-title"
               value={jobTitle}
               onChange={(event) => setJobTitle(event.target.value)}
               placeholder="e.g. Senior Product Designer"
@@ -182,6 +193,7 @@ function AddJobPage() {
                 />
                 <Input
                   id="company-name"
+                  name="company-name"
                   defaultValue="HireFlow Network"
                   className={iconInputClass}
                 />
@@ -189,7 +201,11 @@ function AddJobPage() {
             </Field>
 
             <Field label="Job Category" required>
-              <Select defaultValue="engineering" items={CATEGORY_ITEMS}>
+              <Select
+                name="job-category"
+                defaultValue="engineering"
+                items={CATEGORY_ITEMS}
+              >
                 <SelectTrigger className={selectTriggerClass}>
                   <SelectValue />
                 </SelectTrigger>
@@ -269,6 +285,7 @@ function AddJobPage() {
                 />
                 <Input
                   id="job-location"
+                  name="job-location"
                   defaultValue="New York, USA"
                   className={iconInputClass}
                 />
@@ -284,6 +301,7 @@ function AddJobPage() {
                 />
                 <Input
                   id="deadline"
+                  name="deadline"
                   type="date"
                   defaultValue="2026-08-31"
                   className={cn(
@@ -303,6 +321,7 @@ function AddJobPage() {
                 </span>
                 <Input
                   id="min-salary"
+                  name="min-salary"
                   inputMode="numeric"
                   defaultValue="120"
                   className={cn(inputClass, "pl-7")}
@@ -317,6 +336,7 @@ function AddJobPage() {
                 </span>
                 <Input
                   id="max-salary"
+                  name="max-salary"
                   inputMode="numeric"
                   defaultValue="160"
                   className={cn(inputClass, "pl-7")}
@@ -325,7 +345,11 @@ function AddJobPage() {
             </Field>
 
             <Field label="Frequency">
-              <Select defaultValue="year" items={FREQUENCY_ITEMS}>
+              <Select
+                name="frequency"
+                defaultValue="year"
+                items={FREQUENCY_ITEMS}
+              >
                 <SelectTrigger className={selectTriggerClass}>
                   <SelectValue />
                 </SelectTrigger>
@@ -349,6 +373,7 @@ function AddJobPage() {
           <Field label="Key Responsibilities" htmlFor="responsibilities">
             <Textarea
               id="responsibilities"
+              name="responsibilities"
               placeholder="Describe your involvement in delivering exceptional user interfaces and digital experiences. You will collaborate closely with systems designers and backend engineers to craft responsive, micro-interaction-rich products."
               className="min-h-[104px] resize-y rounded-lg border-white/10 bg-[#15151c] px-3 py-2.5 text-sm leading-relaxed text-white placeholder:text-white/25 focus-visible:border-[#8b5cf6]/60 focus-visible:ring-[#8b5cf6]/20 dark:bg-[#15151c]"
             />
@@ -357,6 +382,7 @@ function AddJobPage() {
           <Field label="Qualifications & Requirements" htmlFor="qualifications">
             <Textarea
               id="qualifications"
+              name="qualifications"
               placeholder={
                 "+ 5+ years of experience with React, TypeScript, and modern state architectures\n+ Deep understanding of component composition and custom hooks\n+ Experience partnering closely with product teams and UI/UX designers"
               }
@@ -364,6 +390,15 @@ function AddJobPage() {
             />
           </Field>
         </Section>
+        <section className=" flex md:justify-end">
+          <Button
+            type="submit"
+            className="h-9 shrink-0 gap-1.5 rounded-lg bg-[#5b4ce0] px-3.5 text-sm font-medium text-white hover:bg-[#6c5ce7] focus-visible:border-[#8b5cf6]/60 focus-visible:ring-[#8b5cf6]/30"
+          >
+            Publish Job
+            <ArrowRight aria-hidden className="size-3.5" strokeWidth={2.2} />
+          </Button>
+        </section>
       </div>
     </form>
   )
