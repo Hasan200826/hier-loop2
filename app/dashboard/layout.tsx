@@ -23,6 +23,20 @@ import {
   type UserRole,
 } from "@/components/auth-provider"
 import { Button } from "@/components/ui/button"
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar"
 import { toast } from "@/components/ui/toast"
 
 type NavItem = {
@@ -167,29 +181,23 @@ function isLinkActive(pathname: string, item: NavItem) {
     : pathname === item.href || pathname.startsWith(`${item.href}/`)
 }
 
-function ProfileCard({ user, role }: { user: AuthUser; role: UserRole }) {
+function SidebarAvatar({ user, role }: { user: AuthUser; role: UserRole }) {
   const config = ROLE_CONFIG[role]
+  const label = `${user.name} · ${config.roleLabel}${
+    config.badge ? ` · ${config.badge}` : ""
+  }`
 
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3">
-      <span
-        aria-hidden="true"
-        className={cn(
-          "grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br text-xs font-semibold text-white",
-          avatarGradients[role]
-        )}
-      >
-        {getInitials(user.name)}
-      </span>
-      <div className="min-w-0">
-        <p className="truncate text-sm font-medium text-white">{user.name}</p>
-        <p className="truncate text-[11px] text-white/40">{config.roleLabel}</p>
-        {config.badge ? (
-          <span className="mt-1 inline-flex rounded-full bg-[#6c5ce7]/15 px-2 py-0.5 text-[10px] font-medium text-[#c4b5fd]">
-            {config.badge}
-          </span>
-        ) : null}
-      </div>
+    <div
+      role="img"
+      aria-label={label}
+      title={label}
+      className={cn(
+        "grid size-10 shrink-0 place-items-center rounded-full bg-gradient-to-br text-xs font-semibold text-white ring-2 ring-white/10",
+        avatarGradients[role]
+      )}
+    >
+      {getInitials(user.name)}
     </div>
   )
 }
@@ -214,108 +222,118 @@ function DashboardSidebar({
   }
 
   return (
-    <aside className="flex w-full shrink-0 flex-col gap-5 rounded-2xl border border-white/10 bg-[#0a0a0e] p-4 md:sticky md:top-24 md:min-h-[calc(100vh-7rem)] md:w-60 md:self-start">
-      <div>
+    <Sidebar
+      collapsible="offcanvas"
+      className="border-transparent md:absolute md:inset-y-0 md:h-full md:[&_[data-slot=sidebar-inner]]:m-2 md:[&_[data-slot=sidebar-inner]]:size-[calc(100%_-_1rem)] md:[&_[data-slot=sidebar-inner]]:overflow-hidden md:[&_[data-slot=sidebar-inner]]:rounded-xl md:[&_[data-slot=sidebar-inner]]:border md:[&_[data-slot=sidebar-inner]]:border-white/5"
+    >
+      <SidebarHeader className="items-center px-0 pt-3 pb-1">
         <Link
           href="/"
           aria-label="hireloop home"
-          className="inline-flex rounded-md text-xl font-semibold tracking-[-0.04em] focus-visible:ring-2 focus-visible:ring-[#8b5cf6]/50 focus-visible:outline-none"
+          title={
+            config.consoleLabel
+              ? `hireloop · ${config.consoleLabel}`
+              : "hireloop"
+          }
+          className="grid size-10 place-items-center rounded-xl bg-[#2f6bff] text-white shadow-[0_8px_24px_rgba(47,107,255,0.35)] transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-[#8b5cf6]/50 focus-visible:outline-none"
         >
-          <span className="text-[#2f9bff]">hire</span>
-          <span className="text-[#ff7a1a]">loop</span>
+          <Briefcase aria-hidden className="size-5" strokeWidth={2} />
         </Link>
-        {config.consoleLabel ? (
-          <p className="mt-1 text-[11px] text-white/40">
-            {config.consoleLabel}
-          </p>
+      </SidebarHeader>
+
+      <SidebarContent>
+        <SidebarGroup className="items-center px-0 py-1">
+          <SidebarGroupContent>
+            <SidebarMenu className="items-center gap-1.5">
+              {config.items.map((item) => {
+                const Icon = item.icon
+                const active = isLinkActive(pathname, item)
+
+                return (
+                  <SidebarMenuItem
+                    key={item.href}
+                    className="flex w-full justify-center"
+                  >
+                    <SidebarMenuButton
+                      render={<Link href={item.href} />}
+                      isActive={active}
+                      aria-current={active ? "page" : undefined}
+                      aria-label={item.label}
+                      title={item.label}
+                      className={cn(
+                        "h-10 w-full justify-start gap-3 rounded-xl px-3 text-sm md:w-10 md:justify-center md:gap-0 md:px-0",
+                        active
+                          ? "bg-white/10 font-medium text-white"
+                          : "text-white/45 hover:bg-white/[0.06] hover:text-white"
+                      )}
+                    >
+                      <Icon
+                        aria-hidden
+                        className={cn(
+                          "shrink-0",
+                          active ? "text-white" : "text-white/45"
+                        )}
+                        strokeWidth={1.8}
+                      />
+                      <span className="truncate md:hidden">{item.label}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )
+              })}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+
+      <SidebarFooter className="items-center gap-2 px-0 pt-2 pb-3">
+        {config.showPostResume ? (
+          <Button
+            render={<Link href="/dashboard/job-seeker/resume" />}
+            nativeButton={false}
+            aria-label="Post Resume"
+            title="Post Resume"
+            className="h-10 w-full justify-start gap-3 rounded-xl bg-white px-3 text-xs font-medium text-[#0b0b10] hover:bg-white/90 md:w-10 md:justify-center md:px-0"
+          >
+            <Plus aria-hidden className="size-4" strokeWidth={2.2} />
+            <span className="md:hidden">Post Resume</span>
+          </Button>
         ) : null}
-      </div>
 
-      {config.profilePosition === "top" ? (
-        <ProfileCard user={user} role={user.role} />
-      ) : null}
-
-      <nav
-        aria-label="Dashboard navigation"
-        className="grid grid-cols-2 gap-1 sm:grid-cols-3 md:flex md:flex-col"
-      >
-        {config.items.map((item) => {
-          const Icon = item.icon
-          const active = isLinkActive(pathname, item)
-
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-[#8b5cf6]/50 focus-visible:outline-none",
-                active
-                  ? "bg-white/[0.06] text-white"
-                  : "text-white/55 hover:bg-white/[0.04] hover:text-white"
-              )}
-            >
-              {active ? (
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-[#8b5cf6]"
+        {config.showLogout ? (
+          <SidebarMenu className="w-full">
+            <SidebarMenuItem className="flex w-full justify-center">
+              <SidebarMenuButton
+                type="button"
+                onClick={handleSignOut}
+                aria-label="Logout"
+                title="Logout"
+                className="h-10 w-full justify-start gap-3 rounded-xl px-3 text-sm text-white/45 hover:bg-white/[0.06] hover:text-white md:w-10 md:justify-center md:gap-0 md:px-0"
+              >
+                <LogOut
+                  aria-hidden
+                  className="shrink-0 text-white/45"
+                  strokeWidth={1.8}
                 />
-              ) : null}
-              <Icon
-                aria-hidden
-                className={cn(
-                  "size-4 shrink-0",
-                  active ? "text-[#c4b5fd]" : "text-white/35"
-                )}
-                strokeWidth={1.7}
-              />
-              <span className="truncate">{item.label}</span>
-            </Link>
-          )
-        })}
-      </nav>
+                <span className="truncate md:hidden">Logout</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        ) : null}
 
-      {config.profilePosition === "bottom" ? (
-        <div className="mt-auto">
-          <ProfileCard user={user} role={user.role} />
+        <div className="flex w-full justify-center pt-1">
+          <SidebarAvatar user={user} role={user.role} />
         </div>
-      ) : null}
-
-      {config.showPostResume || config.showLogout ? (
-        <div className="mt-auto space-y-2 border-t border-white/10 pt-3">
-          {config.showPostResume ? (
-            <Button
-              render={<Link href="/dashboard/job-seeker/resume" />}
-              nativeButton={false}
-              className="h-9 w-full rounded-lg bg-white text-xs font-medium text-[#0b0b10] hover:bg-white/90 focus-visible:border-[#8b5cf6]/50 focus-visible:ring-[#8b5cf6]/30"
-            >
-              <Plus aria-hidden className="size-3.5" strokeWidth={2.2} />
-              Post Resume
-            </Button>
-          ) : null}
-
-          {config.showLogout ? (
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-white/55 transition-colors hover:bg-white/[0.04] hover:text-white focus-visible:ring-2 focus-visible:ring-[#8b5cf6]/50 focus-visible:outline-none"
-            >
-              <LogOut aria-hidden className="size-4" strokeWidth={1.7} />
-              Logout
-            </button>
-          ) : null}
-        </div>
-      ) : null}
-    </aside>
+      </SidebarFooter>
+    </Sidebar>
   )
 }
 
 function DashboardSkeleton() {
   return (
-    <div className="bg-[#07070a]">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 md:flex-row md:gap-8">
-        <div className="h-[420px] w-full shrink-0 animate-pulse rounded-2xl border border-white/10 bg-[#0a0a0e] md:w-60" />
-        <div className="min-w-0 flex-1 animate-pulse rounded-2xl border border-white/10 bg-[#0d0d13] p-5 sm:p-6" />
+    <div className="bg-[#07070a] px-4 py-6 sm:px-6">
+      <div className="mx-auto flex min-h-[calc(100svh_-_8.5rem)] w-full max-w-7xl gap-2 overflow-hidden rounded-2xl border border-white/10 bg-[#0d0d13] p-2">
+        <div className="w-14 shrink-0 animate-pulse rounded-xl bg-[#121216]" />
+        <div className="min-w-0 flex-1 animate-pulse rounded-xl bg-white/[0.02]" />
       </div>
     </div>
   )
@@ -366,13 +384,31 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="bg-[#07070a]">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 md:flex-row md:gap-8">
+    <div className="bg-[#07070a] px-4 py-6 sm:px-6">
+      <SidebarProvider
+        className="relative mx-auto flex min-h-[calc(100svh_-_8.5rem)] w-full max-w-7xl overflow-hidden rounded-2xl border border-white/10 bg-[#0d0d13]"
+        style={
+          {
+            "--sidebar-width": "4.5rem",
+            "--sidebar": "#121216",
+            "--sidebar-foreground": "#ffffff",
+            "--sidebar-border": "rgba(255,255,255,0.06)",
+            "--sidebar-accent": "rgba(255,255,255,0.08)",
+            "--sidebar-accent-foreground": "#ffffff",
+            "--sidebar-ring": "#8b5cf6",
+          } as React.CSSProperties
+        }
+      >
         <DashboardSidebar user={user} pathname={pathname ?? ""} />
-        <main className="min-w-0 flex-1 rounded-2xl border border-white/10 bg-[#0d0d13] p-5 sm:p-6">
-          {children}
-        </main>
-      </div>
+        <SidebarInset className="bg-[#0d0d13]">
+          <div className="flex items-center px-3 pt-3 sm:px-4 sm:pt-4">
+            <SidebarTrigger className="text-white/50 hover:bg-white/[0.06] hover:text-white" />
+          </div>
+          <div className="min-w-0 flex-1 px-4 pt-2 pb-5 sm:px-6 sm:pt-3 sm:pb-6">
+            {children}
+          </div>
+        </SidebarInset>
+      </SidebarProvider>
     </div>
   )
 }
