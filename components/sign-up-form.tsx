@@ -1,11 +1,14 @@
-"use client"
+﻿"use client"
 
 import * as React from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import {
   ArrowRight,
   Building,
   Check,
+  Eye,
+  EyeOff,
   Lock,
   Mail,
   ShieldCheck,
@@ -13,13 +16,15 @@ import {
   UserRound,
 } from "lucide-react"
 import { cn } from "cn"
-
+import { type UserRole } from "@/components/auth-provider"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { authClient } from "@/lib/auth-client"
+import { toast } from "@/components/ui/toast"
 
 const roles = [
   {
-    id: "seeker",
+    id: "job-seeker",
     label: "Job Seeker",
     description: "Find your next role",
     icon: UserRound,
@@ -27,25 +32,31 @@ const roles = [
   {
     id: "recruiter",
     label: "Recruiter",
-    description: "Hire exceptional talent",
+    description: "Hire talent",
     icon: Building,
   },
   {
     id: "admin",
-    label: "Admin Console",
-    description: "Manage your workspace",
+    label: "Admin",
+    description: "Manage platform",
     icon: ShieldCheck,
   },
 ] as const
 
-type RoleId = (typeof roles)[number]["id"]
-
 type FieldProps = React.ComponentProps<"input"> & {
   label: string
   icon: React.ElementType
+  action?: React.ReactNode
 }
 
-function Field({ label, icon: Icon, id, ...props }: FieldProps) {
+function Field({
+  label,
+  icon: Icon,
+  id,
+  action,
+  className,
+  ...props
+}: FieldProps) {
   return (
     <div className="space-y-1.5">
       <label htmlFor={id} className="text-[11px] font-medium text-white/70">
@@ -59,24 +70,68 @@ function Field({ label, icon: Icon, id, ...props }: FieldProps) {
         />
         <Input
           id={id}
-          className="h-11 rounded-xl border-white/10 bg-white/[0.03] pl-10 text-sm text-white placeholder:text-white/30 focus-visible:border-[#8b5cf6]/60 focus-visible:ring-[#8b5cf6]/20 dark:bg-white/[0.03]"
+          className={cn(
+            "h-11 rounded-xl border-white/10 bg-white/[0.03] pl-10 text-sm text-white placeholder:text-white/30 focus-visible:border-[#8b5cf6]/60 focus-visible:ring-[#8b5cf6]/20 dark:bg-white/[0.03]",
+            action && "pr-11",
+            className
+          )}
           {...props}
         />
+        {action ? (
+          <div className="absolute inset-y-0 right-1.5 flex items-center">
+            {action}
+          </div>
+        ) : null}
       </div>
     </div>
   )
 }
 
-export function SignUpForm() {
-  const [role, setRole] = React.useState<RoleId>("seeker")
-  const [submitted, setSubmitted] = React.useState(false)
+export interface User {
+  id: string
+  name: string
+  email: string
+  emailVerified: boolean
+  createdAt: Date
+  updatedAt: Date
+  role: UserRole
+}
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+export function SignUpForm() {
+  const router = useRouter()
+  const [role, setRole] = React.useState<UserRole>("job-seeker")
+  const [showPassword, setShowPassword] = React.useState(false)
+  const [error, setError] = React.useState<string | null>(null)
+  const [loading, setLoading] = React.useState(false)
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setSubmitted(true)
-    const fromdata = new FormData(event.currentTarget)
-    const data = Object.fromEntries(fromdata.entries())
-    console.log(data)
+    setError(null)
+    setLoading(true)
+
+    const formData = new FormData(event.currentTarget)
+    const { error } = await authClient.signUp.email({
+      name: String(formData.get("name") ?? ""),
+      email: String(formData.get("email") ?? ""),
+      password: String(formData.get("password") ?? ""),
+      role,
+    })
+
+    if (error) {
+      setError(error.message ?? "Could not create your account. Try again.")
+      setLoading(false)
+      return
+    }
+
+    toast.add({
+      type: "success",
+      title: "Account created",
+      description: "Welcome to hireloop! Taking you to the home page...",
+    })
+
+    setTimeout(() => {
+      router.push("/")
+    }, 1500)
   }
 
   return (
@@ -97,8 +152,10 @@ export function SignUpForm() {
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-5">
         <fieldset>
-          <legend className="sr-only">Account type</legend>
-          <div className="grid gap-2 sm:grid-cols-3">
+          <legend className="text-[11px] font-medium text-white/70">
+            Role
+          </legend>
+          <div className="mt-2 grid gap-2 sm:grid-cols-3">
             {roles.map((item) => {
               const Icon = item.icon
               const selected = role === item.id
@@ -110,10 +167,7 @@ export function SignUpForm() {
                     name="role"
                     value={item.id}
                     checked={selected}
-                    onChange={() => {
-                      setRole(item.id)
-                      setSubmitted(false)
-                    }}
+                    onChange={() => setRole(item.id)}
                     className="peer sr-only"
                   />
                   <div
@@ -163,18 +217,20 @@ export function SignUpForm() {
 
         <div className="space-y-4">
           <Field
-            id="full-name"
+            id="name"
             name="name"
-            label="Full name"
+            label="Name"
             icon={UserRound}
+            type="text"
             placeholder="Jane Cooper"
             autoComplete="name"
             required
           />
+
           <Field
             id="email"
             name="email"
-            label="Email address"
+            label="Email"
             icon={Mail}
             type="email"
             placeholder="jane@company.com"
@@ -182,86 +238,53 @@ export function SignUpForm() {
             required
           />
 
-          {role === "recruiter" ? (
-            <Field
-              id="company"
-              name="company"
-              label="Company name"
-              icon={Building}
-              placeholder="Acme Inc."
-              autoComplete="organization"
-              required
-            />
-          ) : null}
-
-          {role === "admin" ? (
-            <Field
-              id="admin-code"
-              name="adminCode"
-              label="Admin access code"
-              icon={ShieldCheck}
-              type="password"
-              placeholder="Enter your access code"
-              autoComplete="one-time-code"
-              required
-            />
-          ) : null}
-
           <Field
             id="password"
             name="password"
             label="Password"
             icon={Lock}
-            type="password"
+            type={showPassword ? "text" : "password"}
             placeholder="Create a strong password"
             autoComplete="new-password"
             minLength={8}
             required
+            action={
+              <button
+                type="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((value) => !value)}
+                className="grid size-8 place-items-center rounded-lg text-white/40 transition-colors hover:bg-white/5 hover:text-white focus-visible:ring-2 focus-visible:ring-[#8b5cf6]/50 focus-visible:outline-none"
+              >
+                {showPassword ? (
+                  <EyeOff aria-hidden className="size-4" strokeWidth={1.75} />
+                ) : (
+                  <Eye aria-hidden className="size-4" strokeWidth={1.75} />
+                )}
+              </button>
+            }
           />
         </div>
 
-        <label className="flex items-start gap-2.5 text-[11px] leading-relaxed text-white/45">
-          <input
-            type="checkbox"
-            name="terms"
-            required
-            className="mt-0.5 size-3.5 shrink-0 rounded border-white/20 bg-transparent accent-[#6c5ce7]"
-          />
-          <span>
-            I agree to the{" "}
-            <Link
-              href="/terms"
-              className="text-[#a78bfa] transition-colors hover:text-[#c4b5fd]"
-            >
-              Terms of Service
-            </Link>{" "}
-            and{" "}
-            <Link
-              href="/privacy"
-              className="text-[#a78bfa] transition-colors hover:text-[#c4b5fd]"
-            >
-              Privacy Policy
-            </Link>
-            .
-          </span>
-        </label>
+        {error ? (
+          <p
+            role="alert"
+            className="rounded-lg border border-red-500/25 bg-red-500/10 px-3 py-2 text-[11px] text-red-200"
+          >
+            {error}
+          </p>
+        ) : null}
 
         <Button
           type="submit"
+          disabled={loading}
           className="h-11 w-full rounded-xl bg-[#6c5ce7] text-sm font-medium text-white shadow-[0_0_28px_rgba(108,92,231,0.3)] hover:bg-[#5b4ce0] focus-visible:border-[#8b5cf6]/50 focus-visible:ring-[#8b5cf6]/30"
         >
-          Create account
-          <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
+          {loading ? "Creating account..." : "Create account"}
+          {!loading ? (
+            <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
+          ) : null}
         </Button>
-
-        {submitted ? (
-          <p
-            role="status"
-            className="rounded-lg border border-[#6c5ce7]/25 bg-[#6c5ce7]/10 px-3 py-2 text-[11px] text-[#c4b5fd]"
-          >
-            Thanks! Your account details are ready.
-          </p>
-        ) : null}
 
         <p className="text-center text-xs text-white/40">
           Already have an account?{" "}

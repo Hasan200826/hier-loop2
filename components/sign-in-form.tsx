@@ -2,11 +2,13 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { ArrowRight, Eye, EyeOff, Lock, Mail, Sparkles } from "lucide-react"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { authClient } from "@/lib/auth-client"
 
 type FieldProps = React.ComponentProps<"input"> & {
   label: string
@@ -53,21 +55,34 @@ function Field({
 }
 
 export function SignInForm() {
+  const router = useRouter()
   const [showPassword, setShowPassword] = React.useState(false)
-  const [submitted, setSubmitted] = React.useState(false)
+  const [error, setError] = React.useState<string | null>(null)
+  const [loading, setLoading] = React.useState(false)
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    setError(null)
+    setLoading(true)
 
     const formData = new FormData(event.currentTarget)
-    const data = {
-      email: formData.get("email"),
-      password: formData.get("password"),
-      remember: formData.get("remember") === "on",
-    }
+    const email = String(formData.get("email") ?? "")
+    const password = String(formData.get("password") ?? "")
 
-    console.log("Sign in form info:", data)
-    setSubmitted(true)
+    try {
+      const { error } = await authClient.signIn.email({ email, password })
+
+      if (error) {
+        setError(error.message ?? "Could not sign in.")
+        return
+      }
+
+      router.push("/")
+    } catch {
+      setError("Something went wrong. Please try again.")
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -90,7 +105,7 @@ export function SignInForm() {
         <Field
           id="email"
           name="email"
-          label="Email address"
+          label="Email"
           icon={Mail}
           type="email"
           placeholder="jane@company.com"
@@ -124,39 +139,25 @@ export function SignInForm() {
           }
         />
 
-        <div className="flex items-center justify-between gap-3 text-[11px]">
-          <label className="flex items-center gap-2 text-white/45">
-            <input
-              type="checkbox"
-              name="remember"
-              className="size-3.5 shrink-0 rounded border-white/20 bg-transparent accent-[#6c5ce7]"
-            />
-            Remember me
-          </label>
-          <Link
-            href="/forgot-password"
-            className="text-[#a78bfa] transition-colors hover:text-[#c4b5fd]"
+        {error ? (
+          <p
+            role="alert"
+            className="rounded-lg border border-red-500/25 bg-red-500/10 px-3 py-2 text-[11px] text-red-200"
           >
-            Forgot password?
-          </Link>
-        </div>
+            {error}
+          </p>
+        ) : null}
 
         <Button
           type="submit"
+          disabled={loading}
           className="h-11 w-full rounded-xl bg-[#6c5ce7] text-sm font-medium text-white shadow-[0_0_28px_rgba(108,92,231,0.3)] hover:bg-[#5b4ce0] focus-visible:border-[#8b5cf6]/50 focus-visible:ring-[#8b5cf6]/30"
         >
-          Sign in
-          <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
+          {loading ? "Signing in..." : "Sign in"}
+          {!loading ? (
+            <ArrowRight aria-hidden className="size-4" strokeWidth={2} />
+          ) : null}
         </Button>
-
-        {submitted ? (
-          <p
-            role="status"
-            className="rounded-lg border border-[#6c5ce7]/25 bg-[#6c5ce7]/10 px-3 py-2 text-[11px] text-[#c4b5fd]"
-          >
-            Signing you in&hellip; your credentials look good.
-          </p>
-        ) : null}
 
         <p className="text-center text-xs text-white/40">
           New to hireloop?{" "}
