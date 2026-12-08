@@ -463,7 +463,7 @@ export default function DashboardLayout({
         }
       >
         <DashboardSidebar user={user} pathname={pathname ?? ""} />
-        <SidebarInset className="bg-[#0d0d13]">
+        <SidebarInset className="min-w-0 bg-[#0d0d13]">
           <div className="flex items-center px-3 pt-3 sm:px-4 sm:pt-4">
             <SidebarTrigger className="text-white/50 hover:bg-white/[0.06] hover:text-white" />
           </div>
