@@ -1,4 +1,6 @@
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
+
+export const BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
 
 export type JobFrequency = "year" | "month" | "hour"
 
@@ -38,19 +40,11 @@ export const createJob = async (data: NewJob) => {
   return res.json()
 }
 
-// get jobs for recruiter
+// delete jobs by recruiter
 
-export const recruiterJobs = async (
-  recruiterEmail: string
-): Promise<SavedJob[]> => {
-  const res = await fetch(
-    `${BASE_URL}/recruiter/${encodeURIComponent(recruiterEmail)}`,
-    { cache: "no-store" }
-  )
-
-  if (!res.ok) {
-    throw new Error(`Failed to load jobs (${res.status})`)
-  }
-
-  return res.json()
+export const deleteJob = async (deleteJobId: string) => {
+  const res = await fetch(`${BASE_URL}/jobs/${deleteJobId}`, {
+    method: "DELETE",
+  })
+  return await res.json()
 }

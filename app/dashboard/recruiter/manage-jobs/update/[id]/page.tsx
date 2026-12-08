@@ -1,12 +1,12 @@
 import React from 'react';
 
-const JobUpgradePage =async ({params}) => {
-  const{id} =await params;
+const updateDataPage =async ({params}:{params:string}) => {
+  const {id}=await params as string
   return (
-    <div className=' text-white'> 
-       {id}
+    <div>
+       <h1 className=' text-white'>{id}</h1>
     </div>
   );
 };
 
-export default JobUpgradePage;
+export default updateDataPage;

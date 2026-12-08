@@ -1,7 +1,8 @@
 import type { ElementType } from "react"
-import { MoreVertical, Pencil, Trash2, Users } from "lucide-react"
+import { MoreVertical, Pencil, Users } from "lucide-react"
 import { cn } from "cn"
 
+import { DeleteJobDialog } from "@/components/recruiter/delete-job-dialog"
 import { Button } from "@/components/ui/button"
 import { TableCell, TableRow } from "@/components/ui/table"
 import Link from "next/link"
@@ -9,6 +10,7 @@ import Link from "next/link"
 type JobStatus = "Active" | "Expired"
 
 export type JobPost = {
+  _id: string
   title: string
   dept: string
   deptClassName: string
@@ -118,7 +120,7 @@ export function JobRow({ job }: { job: JobPost }) {
             status.badge
           )}
         >
-          <span aria-hidden className={cn("size-1 rounded-full",status.dot )} />
+          <span aria-hidden className={cn("size-1 rounded-full", status.dot)} />
           {job.status}
         </span>
       </TableCell>
@@ -136,22 +138,12 @@ export function JobRow({ job }: { job: JobPost }) {
         <div className="flex items-center justify-end gap-1.5">
           <Link
             href={`/dashboard/recruiter/manage-jobs/update/${job._id}`}
-            type="button"
-            size="xs"
-            className=" flex justify-center items-center h-6 gap-1 rounded-md border border-[#4c3f8a]/40 bg-[#2b2550] px-1.5 text-[9.5px] font-medium text-[#c4b5fd] hover:bg-[#342d5e] hover:text-[#ddd6fe] focus-visible:border-[#8b5cf6]/60 focus-visible:ring-[#8b5cf6]/30"
+            className="flex h-6 items-center justify-center gap-1 rounded-md border border-[#4c3f8a]/40 bg-[#2b2550] px-1.5 text-[9.5px] font-medium text-[#c4b5fd] hover:bg-[#342d5e] hover:text-[#ddd6fe] focus-visible:border-[#8b5cf6]/60 focus-visible:ring-[#8b5cf6]/30"
           >
             <Pencil aria-hidden className="size-2.5" />
             Update
           </Link>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon-xs"
-            aria-label={`Delete ${job.title}`}
-            className="size-5 border-white/10 bg-white/[0.03] text-white/45 hover:bg-white/[0.06] hover:text-white dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.06]"
-          >
-            <Trash2 aria-hidden className="size-2.5" />
-          </Button>
+          <DeleteJobDialog jobId={job._id} jobTitle={job.title} />
           <Button
             type="button"
             variant="ghost"

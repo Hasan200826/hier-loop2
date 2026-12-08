@@ -23,7 +23,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { recruiterJobs, type SavedJob } from "@/lib/actions/jobs"
+import { recruiterJobs, type SavedJob } from "@/lib/api/jobs"
 import { auth } from "@/lib/auth"
 
 // const JOBS: JobPost[] = [
