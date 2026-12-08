@@ -28,6 +28,7 @@ import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/toast"
 import { createJob } from "@/lib/actions/jobs"
+import { authClient } from "@/lib/auth-client"
 
 const JOB_TYPES = ["Full-time", "Part-time", "Contract", "Internship"] as const
 
@@ -110,20 +111,33 @@ function Section({
     </section>
   )
 }
-
 function AddJobPage() {
   const [jobTitle, setJobTitle] = React.useState("Frontend Developer")
   const [jobType, setJobType] =
     React.useState<(typeof JOB_TYPES)[number]>("Full-time")
   const [remote, setRemote] = React.useState(true)
 
+  const {
+    data: session,
+    isPending, //loading state
+    error, //error object
+    refetch, //refetch the session
+  } = authClient.useSession()
+  console.log(session)
+  const user = session?.user
+  console.log(user)
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const formData = new FormData(event.currentTarget)
-    const jobData = {
+    const jobinfo = {
       ...Object.fromEntries(formData.entries()),
       "job-type": jobType,
       remote,
+    }
+    const jobData = {
+      ...jobinfo,
+      recruiterEmail: user?.email,
     }
 
     console.log("Job form info:", jobData)
@@ -390,7 +404,7 @@ function AddJobPage() {
             />
           </Field>
         </Section>
-        <section className=" flex md:justify-end">
+        <section className="flex md:justify-end">
           <Button
             type="submit"
             className="h-9 shrink-0 gap-1.5 rounded-lg bg-[#5b4ce0] px-3.5 text-sm font-medium text-white hover:bg-[#6c5ce7] focus-visible:border-[#8b5cf6]/60 focus-visible:ring-[#8b5cf6]/30"

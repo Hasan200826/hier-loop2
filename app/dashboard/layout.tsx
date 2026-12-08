@@ -104,7 +104,7 @@ const ROLE_CONFIG: Record<UserRole, RoleConfig> = {
       },
       {
         label: "Manage Jobs",
-        href: "/dashboard/recruiter/jobs",
+        href: "/dashboard/recruiter/manage-jobs",
         icon: Briefcase,
       },
       {
