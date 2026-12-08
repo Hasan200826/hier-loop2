@@ -4,6 +4,7 @@ import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
 import { TableCell, TableRow } from "@/components/ui/table"
+import Link from "next/link"
 
 type JobStatus = "Active" | "Expired"
 
@@ -117,7 +118,7 @@ export function JobRow({ job }: { job: JobPost }) {
             status.badge
           )}
         >
-          <span aria-hidden className={cn("size-1 rounded-full", status.dot)} />
+          <span aria-hidden className={cn("size-1 rounded-full",status.dot )} />
           {job.status}
         </span>
       </TableCell>
@@ -132,15 +133,16 @@ export function JobRow({ job }: { job: JobPost }) {
       </TableCell>
 
       <TableCell className={cn(cellClass, "pr-3")}>
-        <div className="flex items-center justify-end gap-0.5">
-          <Button
+        <div className="flex items-center justify-end gap-1.5">
+          <Link
+            href={`/dashboard/recruiter/manage-jobs/update/${job._id}`}
             type="button"
             size="xs"
-            className="h-6 gap-1 rounded-md border border-[#4c3f8a]/40 bg-[#2b2550] px-1.5 text-[9.5px] font-medium text-[#c4b5fd] hover:bg-[#342d5e] hover:text-[#ddd6fe] focus-visible:border-[#8b5cf6]/60 focus-visible:ring-[#8b5cf6]/30"
+            className=" flex justify-center items-center h-6 gap-1 rounded-md border border-[#4c3f8a]/40 bg-[#2b2550] px-1.5 text-[9.5px] font-medium text-[#c4b5fd] hover:bg-[#342d5e] hover:text-[#ddd6fe] focus-visible:border-[#8b5cf6]/60 focus-visible:ring-[#8b5cf6]/30"
           >
             <Pencil aria-hidden className="size-2.5" />
             Update
-          </Button>
+          </Link>
           <Button
             type="button"
             variant="outline"

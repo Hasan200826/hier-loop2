@@ -1,4 +1,6 @@
+import type { ElementType } from "react"
 import Link from "next/link"
+import { headers } from "next/headers"
 import {
   BadgeCheck,
   ChevronRight,
@@ -21,7 +23,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { recruiterJobs } from "@/lib/actions/jobs"
+import { recruiterJobs, type SavedJob } from "@/lib/actions/jobs"
+import { auth } from "@/lib/auth"
 
 // const JOBS: JobPost[] = [
 //   {
@@ -106,14 +109,164 @@ import { recruiterJobs } from "@/lib/actions/jobs"
 //   },
 // ]
 
+type JobListItem = JobPost & { _id: string }
+
+type CategoryStyle = {
+  label: string
+  deptClassName: string
+  icon: ElementType
+  iconClassName: string
+}
+
+const categoryStyles: Record<string, CategoryStyle> = {
+  engineering: {
+    label: "Engineering",
+    deptClassName: "text-[#22d3ee]",
+    icon: CodeXml,
+    iconClassName: "border-[#7c3aed]/25 bg-[#7c3aed]/10 text-[#a78bfa]",
+  },
+  design: {
+    label: "Design",
+    deptClassName: "text-[#fb923c]",
+    icon: PenTool,
+    iconClassName: "border-[#f97316]/25 bg-[#f97316]/10 text-[#fb923c]",
+  },
+  product: {
+    label: "Product",
+    deptClassName: "text-[#c084fc]",
+    icon: GitCompareArrows,
+    iconClassName: "border-[#6366f1]/25 bg-[#6366f1]/10 text-[#818cf8]",
+  },
+  marketing: {
+    label: "Marketing",
+    deptClassName: "text-[#c084fc]",
+    icon: Megaphone,
+    iconClassName: "border-[#a855f7]/25 bg-[#a855f7]/10 text-[#d8b4fe]",
+  },
+  operations: {
+    label: "Operations",
+    deptClassName: "text-[#38bdf8]",
+    icon: BadgeCheck,
+    iconClassName: "border-[#38bdf8]/25 bg-[#38bdf8]/10 text-[#7dd3fc]",
+  },
+}
+
+const fallbackCategory: CategoryStyle = {
+  label: "General",
+  deptClassName: "text-white/60",
+  icon: BadgeCheck,
+  iconClassName: "border-white/10 bg-white/[0.04] text-white/60",
+}
+
+const deadlineFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+})
+
+const frequencyLabels: Record<string, string> = {
+  year: "yr",
+  month: "mo",
+  hour: "hr",
+}
+
+function parseDeadline(value: string) {
+  const date = new Date(`${value}T00:00:00Z`)
+  return Number.isNaN(date.getTime()) ? null : date
+}
+
+function formatDeadline(value: string) {
+  const date = parseDeadline(value)
+  return date ? deadlineFormatter.format(date) : "No deadline"
+}
+
+function getDeadlineState(value: string) {
+  const date = parseDeadline(value)
+  if (!date) {
+    return { status: "Active" as const, note: "Open" }
+  }
+
+  const now = new Date()
+  const today = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate()
+  )
+  const deadlineDay = Date.UTC(
+    date.getUTCFullYear(),
+    date.getUTCMonth(),
+    date.getUTCDate()
+  )
+  const daysLeft = Math.round((deadlineDay - today) / 86_400_000)
+
+  if (daysLeft < 0) {
+    return { status: "Expired" as const, note: "Closed" }
+  }
+  if (daysLeft === 0) {
+    return { status: "Active" as const, note: "Closes today" }
+  }
+  if (daysLeft === 1) {
+    return { status: "Active" as const, note: "Closes tomorrow" }
+  }
+  return { status: "Active" as const, note: `Closes in ${daysLeft}d` }
+}
+
+function formatCompensation(job: SavedJob) {
+  const min = job["min-salary"]
+  const max = job["max-salary"]
+  const frequency = frequencyLabels[job.frequency]
+  const suffix = frequency ? ` / ${frequency}` : ""
+
+  if (min && max) {
+    return `$${min} - $${max}${suffix}`
+  }
+  if (min || max) {
+    return `$${min || max}${suffix}`
+  }
+  return "Not specified"
+}
+
+function toJobListItem(job: SavedJob): JobListItem {
+  const category = categoryStyles[job["job-category"]] ?? fallbackCategory
+  const { status, note } = getDeadlineState(job.deadline)
+  const location = job.remote
+    ? `${job["job-location"]} • Remote`
+    : job["job-location"]
+
+  return {
+    _id: job._id,
+    title: job["job-title"],
+    dept: category.label,
+    deptClassName: category.deptClassName,
+    company: job["company-name"],
+    location,
+    locationIcon: job.remote ? Globe : MapPin,
+    type: job["job-type"],
+    compensation: formatCompensation(job),
+    applicants: 0,
+    status,
+    deadline: formatDeadline(job.deadline),
+    deadlineNote: note,
+    icon: category.icon,
+    iconClassName: category.iconClassName,
+  }
+}
+
+
 const headClass =
   "h-10 px-1.5 text-[9.5px] font-semibold tracking-[0.12em] whitespace-nowrap text-white/30 uppercase"
 
-const ManageJobsPage =async () => {
- 
+const ManageJobsPage = async () => {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  })
+  const recruiterEmail = session?.user?.email
 
+  const JOBS: JobListItem[] = recruiterEmail
+    ? (await recruiterJobs(recruiterEmail)).map(toJobListItem)
+    : []
 
-  const JOBS:JobPost[]=await recruiterJobs()
   return (
     <div className="w-full max-w-full min-w-0 text-white">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -195,7 +348,7 @@ const ManageJobsPage =async () => {
 
           <TableBody>
             {JOBS.map((job) => (
-              <JobRow key={job.title} job={job} />
+              <JobRow key={job._id} job={job} />
             ))}
           </TableBody>
         </Table>

@@ -27,8 +27,9 @@ import {
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/toast"
-import { createJob } from "@/lib/actions/jobs"
+import { createJob, type NewJob } from "@/lib/actions/jobs"
 import { authClient } from "@/lib/auth-client"
+import { useRouter } from "next/navigation"
 
 const JOB_TYPES = ["Full-time", "Part-time", "Contract", "Internship"] as const
 
@@ -110,13 +111,13 @@ function Section({
       <div className="space-y-5 p-5">{children}</div>
     </section>
   )
-}
-function AddJobPage() {
+} 
+ function AddJobPage() {
   const [jobTitle, setJobTitle] = React.useState("Frontend Developer")
   const [jobType, setJobType] =
     React.useState<(typeof JOB_TYPES)[number]>("Full-time")
   const [remote, setRemote] = React.useState(true)
-
+  const routhe = useRouter()
   const {
     data: session,
     isPending, //loading state
@@ -130,23 +131,44 @@ function AddJobPage() {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const formData = new FormData(event.currentTarget)
-    const jobinfo = {
-      ...Object.fromEntries(formData.entries()),
-      "job-type": jobType,
-      remote,
-    }
-    const jobData = {
-      ...jobinfo,
-      recruiterEmail: user?.email,
+    const read = (name: string) => String(formData.get(name) ?? "").trim()
+
+    if (!user?.email) {
+      toast.add({
+        type: "error",
+        title: "Sign in required",
+        description: "Please sign in again before publishing a job.",
+      })
+      return
     }
 
-    console.log("Job form info:", jobData)
-    const result = await createJob(jobData)
-    toast.add({
-      type: "success",
-      title: "Job published",
-      description: `${jobTitle.trim() || "Your job"} is now live across the hireloop network.`,
-    })
+    const jobData: NewJob = {
+      "job-title": read("job-title"),
+      "company-name": read("company-name"),
+      "job-category": read("job-category"),
+      "job-location": read("job-location"),
+      deadline: read("deadline"),
+      "min-salary": read("min-salary"),
+      "max-salary": read("max-salary"),
+      frequency: (read("frequency") || "year") as NewJob["frequency"],
+      responsibilities: read("responsibilities"),
+      qualifications: read("qualifications"),
+      "job-type": jobType,
+      remote,
+      recruiterEmail: user.email,
+    }
+
+    const addJob = await createJob(jobData)
+    console.log(addJob)
+
+    if (addJob.insertedId) {
+      toast.add({
+        type: "success",
+        title: "Job published",
+        description: `${jobTitle.trim() || "Your job"} is now live across the hireloop network.`,
+      })
+      routhe.push('/dashboard/recruiter/manage-jobs')
+    }
   }
 
   return (
@@ -174,14 +196,6 @@ function AddJobPage() {
             across our network.
           </p>
         </div>
-
-        {/* <Button
-          type="submit"
-          className="h-9 shrink-0 gap-1.5 rounded-lg bg-[#5b4ce0] px-3.5 text-sm font-medium text-white hover:bg-[#6c5ce7] focus-visible:border-[#8b5cf6]/60 focus-visible:ring-[#8b5cf6]/30"
-        >
-          Publish Job
-          <ArrowRight aria-hidden className="size-3.5" strokeWidth={2.2} />
-        </Button> */}
       </div>
 
       <div className="mt-6 space-y-5">
