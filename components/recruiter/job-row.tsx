@@ -44,7 +44,10 @@ export function JobRow({ job }: { job: JobPost }) {
   const Icon = job.icon
   const LocationIcon = job.locationIcon
   const status = statusStyles[job.status]
-
+  console.log(job.applicants);
+  console.log(job);
+  
+  
   return (
     <TableRow className="border-white/[0.08] hover:bg-white/[0.02]">
       <TableCell className={cn(cellClass, "pl-4")}>

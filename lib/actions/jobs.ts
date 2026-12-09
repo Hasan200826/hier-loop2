@@ -1,3 +1,5 @@
+import { UpdateJobInfo } from './jobs';
+
 
 export const BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
@@ -17,8 +19,11 @@ export type NewJob = {
   responsibilities: string
   qualifications: string
   "job-type": string
-  remote: boolean
+  isRemote: boolean
+  status: string,
+  applicants: number
   recruiterEmail: string
+
 }
 
 /** A job as returned by the API (MongoDB document). */
@@ -48,3 +53,19 @@ export const deleteJob = async (deleteJobId: string) => {
   })
   return await res.json()
 }
+
+// Update job data 
+
+export const UpdateJobInf=async(jobId:string,UpdatedJobInfo:NewJob)=>{
+  const res= await fetch(`${BASE_URL}/jobs/${jobId}`,{
+    method:"PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(UpdatedJobInfo),
+
+  })
+
+}
+
+

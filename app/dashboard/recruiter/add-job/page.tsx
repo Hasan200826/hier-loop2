@@ -31,7 +31,7 @@ import { createJob, type NewJob } from "@/lib/actions/jobs"
 import { authClient } from "@/lib/auth-client"
 import { useRouter } from "next/navigation"
 
-const JOB_TYPES = ["Full-time", "Part-time", "Contract", "Internship"] as const
+const JOB_TYPES = ["full-time", "part-time", "contract", "internship"] as const
 
 const CATEGORY_ITEMS = [
   { value: "engineering", label: "Engineering & Tech" },
@@ -116,7 +116,7 @@ function Section({
   const [jobTitle, setJobTitle] = React.useState("Frontend Developer")
   const [jobType, setJobType] =
     React.useState<(typeof JOB_TYPES)[number]>("Full-time")
-  const [remote, setRemote] = React.useState(true)
+  const [isRemote, setisRemote] = React.useState(true)
   const routhe = useRouter()
   const {
     data: session,
@@ -154,8 +154,11 @@ function Section({
       responsibilities: read("responsibilities"),
       qualifications: read("qualifications"),
       "job-type": jobType,
-      remote,
+      isRemote,
+      "status": "active",
+      applicants:0,
       recruiterEmail: user.email,
+
     }
 
     const addJob = await createJob(jobData)
@@ -296,8 +299,8 @@ function Section({
               </p>
             </div>
             <Switch
-              checked={remote}
-              onCheckedChange={setRemote}
+              checked={isRemote}
+              onCheckedChange={setisRemote}
               aria-label="Allow remote work"
               className="data-checked:bg-[#8b5cf6] data-unchecked:bg-white/15 [&_[data-slot=switch-thumb]]:bg-white"
             />

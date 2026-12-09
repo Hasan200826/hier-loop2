@@ -18,3 +18,10 @@ export const recruiterJobs = async (
 
   return res.json()
 }
+
+
+// get jobs
+export const getJobs=async(query:string)=>{
+  const res=await fetch(`${BASE_URL}/jobs?${query}`)
+  return await res.json()
+}

@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/table"
 import { recruiterJobs, type SavedJob } from "@/lib/api/jobs"
 import { auth } from "@/lib/auth"
+import { number } from "better-auth"
 
 // const JOBS: JobPost[] = [
 //   {
@@ -244,7 +245,7 @@ function toJobListItem(job: SavedJob): JobListItem {
     locationIcon: job.remote ? Globe : MapPin,
     type: job["job-type"],
     compensation: formatCompensation(job),
-    applicants: 0,
+    applicants: job.applicants ?? 0,
     status,
     deadline: formatDeadline(job.deadline),
     deadlineNote: note,
@@ -262,11 +263,12 @@ const ManageJobsPage = async () => {
     headers: await headers(),
   })
   const recruiterEmail = session?.user?.email
-
-  const JOBS: JobListItem[] = recruiterEmail
+//
+  const JOBS:JobListItem[] = recruiterEmail
     ? (await recruiterJobs(recruiterEmail)).map(toJobListItem)
     : []
-
+  console.log(JOBS);
+  
   return (
     <div className="w-full max-w-full min-w-0 text-white">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">

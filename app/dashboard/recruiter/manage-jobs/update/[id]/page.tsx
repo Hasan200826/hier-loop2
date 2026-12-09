@@ -1,12 +1,11 @@
-import React from 'react';
+import { UpdateJobForm } from "@/components/recruiter/update-job-form"
 
-const updateDataPage =async ({params}:{params:string}) => {
-  const {id}=await params as string
-  return (
-    <div>
-       <h1 className=' text-white'>{id}</h1>
-    </div>
-  );
-};
+export default async function UpdateJobPage({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}) {
+  const { id } = await params
 
-export default updateDataPage;
+  return <UpdateJobForm jobId={id} />
+}
