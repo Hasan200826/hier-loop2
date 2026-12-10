@@ -29,23 +29,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/toast"
 import { createJob, type NewJob } from "@/lib/actions/jobs"
 import { authClient } from "@/lib/auth-client"
+import { CATEGORY_ITEMS, FREQUENCY_ITEMS, JOB_TYPES } from "@/lib/job-options"
 import { useRouter } from "next/navigation"
-
-const JOB_TYPES = ["full-time", "part-time", "contract", "internship"] as const
-
-const CATEGORY_ITEMS = [
-  { value: "engineering", label: "Engineering & Tech" },
-  { value: "design", label: "Design & Creative" },
-  { value: "product", label: "Product & Project" },
-  { value: "marketing", label: "Marketing & Growth" },
-  { value: "operations", label: "Operations" },
-]
-
-const FREQUENCY_ITEMS = [
-  { value: "year", label: "per Year" },
-  { value: "month", label: "per Month" },
-  { value: "hour", label: "per Hour" },
-]
 
 const inputClass =
   "h-9 rounded-lg border-white/10 bg-[#15151c] px-3 text-sm text-white placeholder:text-white/25 focus-visible:border-[#8b5cf6]/60 focus-visible:ring-[#8b5cf6]/20 dark:bg-[#15151c]"

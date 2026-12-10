@@ -86,7 +86,7 @@ export function Hero() {
               </label>
               <Input
                 id="hero-search"
-                name="q"
+                name="search"
                 placeholder="Job title, skill or company"
                 className="h-11 rounded-xl border-0 bg-transparent pr-4 pl-10 text-sm text-white shadow-none placeholder:text-white/35 focus-visible:border-0 focus-visible:ring-0 sm:rounded-full dark:bg-transparent"
               />
@@ -107,7 +107,7 @@ export function Hero() {
               </label>
               <Input
                 id="hero-location"
-                name="location"
+                name="job-location"
                 placeholder="Location or Remote"
                 className="h-11 rounded-xl border-0 bg-transparent pr-4 pl-10 text-sm text-white shadow-none placeholder:text-white/35 focus-visible:border-0 focus-visible:ring-0 sm:rounded-full dark:bg-transparent"
               />

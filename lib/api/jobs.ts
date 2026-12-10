@@ -1,12 +1,11 @@
-// get jobs for recruiter
+import { BASE_URL, type NewJob } from "../actions/jobs"
 
-import { BASE_URL, NewJob } from "../actions/jobs"
 /** A job as returned by the API (MongoDB document). */
 export type SavedJob = NewJob & { _id: string }
 
-export const recruiterJobs = async (
+export async function recruiterJobs(
   recruiterEmail: string
-): Promise<SavedJob[]> => {
+): Promise<SavedJob[]> {
   const res = await fetch(
     `${BASE_URL}/recruiter/${encodeURIComponent(recruiterEmail)}`,
     { cache: "no-store" }
@@ -19,9 +18,14 @@ export const recruiterJobs = async (
   return res.json()
 }
 
+/** Fetches public jobs. An empty query returns every job. */
+export async function getJobs(query = ""): Promise<SavedJob[]> {
+  const search = query ? `?${query}` : ""
+  const res = await fetch(`${BASE_URL}/jobs${search}`, { cache: "no-store" })
 
-// get jobs
-export const getJobs=async(query:string)=>{
-  const res=await fetch(`${BASE_URL}/jobs?${query}`)
-  return await res.json()
+  if (!res.ok) {
+    throw new Error(`Failed to load jobs (${res.status})`)
+  }
+
+  return res.json()
 }
