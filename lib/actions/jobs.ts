@@ -1,8 +1,8 @@
-import { UpdateJobInfo } from './jobs';
+
 
 
 export const BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
+  process.env.BACKEND_NEXT_PUBLIC_API_URL || "http://localhost:8000"
 
 export type JobFrequency = "year" | "month" | "hour"
 

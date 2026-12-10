@@ -30,8 +30,13 @@ export async function getJobs(query = ""): Promise<SavedJob[]> {
   return res.json()
 }
 
+/** Fetches a single job by id. */
+export async function getJobsById(id: string): Promise<SavedJob> {
+  const res = await fetch(`${BASE_URL}/jobs/${id}`, { cache: "no-store" })
 
-export const getJobsById =async(Jobid:string)=>{
-  const res =await fetch(`${BASE_URL}/jobs/${Jobid}`)
-  return await res.json()
+  if (!res.ok) {
+    throw new Error(`Failed to load job (${res.status})`)
+  }
+
+  return res.json()
 }
