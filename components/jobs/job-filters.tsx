@@ -1,8 +1,13 @@
+"use client"
+
 import { SlidersHorizontal } from "lucide-react"
+import { useRouter, useSearchParams } from "next/navigation"
+import { title } from "process"
+import React from "react"
 
 export type JobFilter = {
   label: string
-  count: number
+  value: string
   checked?: boolean
 }
 
@@ -18,6 +23,25 @@ type JobFiltersProps = {
 }
 
 export function JobFilters({ filters }: JobFiltersProps) {
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const handlecheCkboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value, checked, type } = e.target
+
+    const query = new URLSearchParams(searchParams.toString())
+
+    if (type === "checkbox") {
+      query.set(name, String(checked))
+    } else {
+      if (value === "all") {
+        query.delete(name)
+      } else {
+        query.set(name, value)
+      }
+    }
+
+    router.push(`/jobs?${query.toString()}`)
+  }
   return (
     <aside className="h-fit rounded-xl border border-white/[0.06] bg-[#111117] p-4">
       <div className="flex items-center justify-between">
@@ -45,13 +69,12 @@ export function JobFilters({ filters }: JobFiltersProps) {
                   <input
                     type={group.type === "checkbox" ? "checkbox" : "radio"}
                     name={group.name}
+                    value={option.value}
+                    onChange={handlecheCkboxChange}
                     defaultChecked={option.checked}
                     className="size-3.5 shrink-0 accent-[#6c5ce7]"
                   />
                   <span className="flex-1">{option.label}</span>
-                  <span className="text-[10px] text-white/25">
-                    {option.count}
-                  </span>
                 </label>
               </li>
             ))}

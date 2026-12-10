@@ -14,6 +14,7 @@ import {
 import { JobResultsHeader } from "@/components/jobs/job-results-header"
 import { JobSearchBar } from "@/components/jobs/job-search-bar"
 import { CATEGORY_ITEMS, JOB_TYPES } from "@/lib/job-options"
+import Link from 'next/link';
 
 function formatFilterLabel(value: string) {
   return value.charAt(0).toUpperCase() + value.slice(1)
@@ -45,38 +46,30 @@ const BrowesPage =async ({
     {
       title: "Job Type",
       name: "job-type",
-      options: [
-        { label: "All", count: jobs.length, checked: true },
-        ...JOB_TYPES.map((type) => ({
-          label: formatFilterLabel(type),
-          count: jobs.filter((job) => job["job-type"] === type).length,
-        })),
-      ],
+      options: JOB_TYPES.map((type) => ({
+        label: formatFilterLabel(type),
+        value: type,
+      })),
     },
     {
       title: "Job Category",
       name: "job-category",
-      options: [
-        { label: "All", count: jobs.length, checked: true },
-        ...CATEGORY_ITEMS.map((category) => ({
-          label: category.label,
-          count: jobs.filter(
-            (job) => job["job-category"] === category.value
-          ).length,
-        })),
-      ],
+      options: CATEGORY_ITEMS.map((category) => ({
+        label: category.label,
+        value: category.value,
+      })),
     },
     {
-      title: "Remote",
-      name: "isRemote",
-      type: "checkbox",
-      options: [
-        {
-          label: "Remote only",
-          count: jobs.filter((job) => job.isRemote).length,
-        },
-      ],
-    },
+    title: "Remote",
+    name: "isRemote",
+    type: "checkbox",
+    options: [
+      {
+        label: "Remote only",
+        value: "true",
+      },
+    ],
+  },
   ]
 
   return (
@@ -92,11 +85,11 @@ const BrowesPage =async ({
               <JobResultsHeader count={jobs.length} />
 
               {currentJobs.length > 0 ? (
-                <ul className="mt-4 space-y-3">
+                <ul className=" flex flex-col gap-2 mt-4 space-y-3">
                   {currentJobs.map((job) => (
-                    <li key={job._id}>
+                    <Link key={job._id} href={`/jobs/${job._id}`}>
                       <JobCard job={job} />
-                    </li>
+                    </Link>
                   ))}
                 </ul>
               ) : (
