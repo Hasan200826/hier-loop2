@@ -29,3 +29,9 @@ export async function getJobs(query = ""): Promise<SavedJob[]> {
 
   return res.json()
 }
+
+
+export const getJobsById =async(Jobid:string)=>{
+  const res =await fetch(`${BASE_URL}/jobs/${Jobid}`)
+  return await res.json()
+}
